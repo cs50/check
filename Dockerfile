@@ -20,6 +20,7 @@ RUN apt-get update -qq && apt-get install -y \
     libgdbm-compat-dev `# For _dbm` \
     libgdbm-dev `# For _gdbm` \
     liblzma-dev \
+    libmpdec-dev `# For _decimal, rather than the bundled copy that CPython is dropping` \
     libncursesw5-dev \
     libreadline-dev \
     libsqlite3-dev \

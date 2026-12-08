@@ -49,6 +49,8 @@ run "$IMAGE" bash -c '
     $TF/python3 -c "import _decimal, _uuid, bz2, compression.zstd, ctypes, curses, dbm.gnu, dbm.ndbm, lzma, readline, sqlite3, ssl, tkinter, zlib" || exit 1
     $TF/python3 -c "import sysconfig, sys; m = sorted(k[7:-6].lower() for k, v in sysconfig.get_config_vars().items() if k.startswith(\"MODULE_\") and k.endswith(\"_STATE\") and v == \"missing\"); sys.exit(f\"the TensorFlow runtime was built without {m}; the image lacks their -dev packages when it is compiled\" if m else 0)" || exit 1
     $TF/python3 -c "import importlib, pathlib, sysconfig; [importlib.import_module(p.name.split(\".\")[0]) for p in sorted(pathlib.Path(sysconfig.get_config_var(\"DESTSHARED\")).glob(\"*.so\"))]" || { echo "an extension module of the TensorFlow runtime does not load" >&2; exit 1; }
+    tf_mpdec="$($TF/python3 -c "import _decimal; print(_decimal.__libmpdec_version__)")"; default_mpdec="$(python3 -c "import _decimal; print(_decimal.__libmpdec_version__)")"
+    test -n "$tf_mpdec" && test "$tf_mpdec" = "$default_mpdec" || { echo "the two runtimes do not load the same libmpdec: TensorFlow runtime \"$tf_mpdec\", default runtime \"$default_mpdec\"" >&2; exit 1; }
     test "$(id -un)" = ubuntu || { echo "expected to run as ubuntu, got $(id -un)" >&2; exit 1; }
 '
 
