@@ -22,6 +22,7 @@ RUN apt-get update -qq && apt-get install -y \
     libreadline-dev \
     libsqlite3-dev \
     libssl-dev \
+    libzstd-dev \
     pkg-config \
     zlib1g-dev
 
