@@ -49,7 +49,7 @@ RUN cd /tmp && \
     tar xzf "Python-$TENSORFLOW_PYTHON.tgz" && \
     rm --force "Python-$TENSORFLOW_PYTHON.tgz" && \
     cd "Python-$TENSORFLOW_PYTHON" && \
-    CFLAGS="-Os" LDFLAGS="-Wl,-rpath,${TENSORFLOW_RUNTIME}/lib" ./configure --prefix="$TENSORFLOW_RUNTIME" --disable-static --disable-test-modules --enable-optimizations --enable-shared --with-lto && \
+    CFLAGS="-Os" LDFLAGS="-Wl,-rpath,${TENSORFLOW_RUNTIME}/lib" ./configure --prefix="$TENSORFLOW_RUNTIME" --disable-test-modules --enable-optimizations --enable-shared --with-lto && \
     make -j "$(nproc)" && \
     make install && \
     cd .. && \
