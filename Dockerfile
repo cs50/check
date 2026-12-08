@@ -17,13 +17,17 @@ RUN apt-get update -qq && apt-get install -y \
     jq \
     libbz2-dev \
     libffi-dev \
+    libgdbm-compat-dev `# For _dbm` \
+    libgdbm-dev `# For _gdbm` \
     liblzma-dev \
     libncursesw5-dev \
     libreadline-dev \
     libsqlite3-dev \
     libssl-dev \
-    libzstd-dev \
+    libzstd-dev `# For _zstd` \
     pkg-config \
+    tk-dev `# For _tkinter` \
+    uuid-dev `# For _uuid` \
     zlib1g-dev
 
 # Dependencies for OpenCV

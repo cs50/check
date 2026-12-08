@@ -46,7 +46,9 @@ run "$IMAGE" bash -c '
     $TF/python3 --version | grep -q "^Python 3\.14\." || { echo "unexpected $($TF/python3 --version)" >&2; exit 1; }
     $TF/python3 -c "import sys, sysconfig; assert sys.prefix == \"$TF_PREFIX\", sys.prefix; a = sysconfig.get_config_var(\"CONFIG_ARGS\"); missing = [f for f in (\"--enable-optimizations\", \"--enable-shared\", \"--with-lto\") if f not in a]; sys.exit(f\"CONFIG_ARGS lacks {missing}: {a}\" if missing else 0)" || exit 1
     ldd $TF/python3 | grep -q "libpython3.14.so.1.0 => $TF_PREFIX/lib/" || { echo "TensorFlow runtime does not resolve libpython from its prefix:"; ldd $TF/python3; exit 1; } >&2
-    $TF/python3 -c "import bz2, compression.zstd, ctypes, curses, decimal, lzma, readline, sqlite3, ssl, zlib" || exit 1
+    $TF/python3 -c "import _decimal, _uuid, bz2, compression.zstd, ctypes, curses, dbm.gnu, dbm.ndbm, lzma, readline, sqlite3, ssl, tkinter, zlib" || exit 1
+    $TF/python3 -c "import sysconfig, sys; m = sorted(k[7:-6].lower() for k, v in sysconfig.get_config_vars().items() if k.startswith(\"MODULE_\") and k.endswith(\"_STATE\") and v == \"missing\"); sys.exit(f\"the TensorFlow runtime was built without {m}; the image lacks their -dev packages when it is compiled\" if m else 0)" || exit 1
+    $TF/python3 -c "import importlib, pathlib, sysconfig; [importlib.import_module(p.name.split(\".\")[0]) for p in sorted(pathlib.Path(sysconfig.get_config_var(\"DESTSHARED\")).glob(\"*.so\"))]" || { echo "an extension module of the TensorFlow runtime does not load" >&2; exit 1; }
     test "$(id -un)" = ubuntu || { echo "expected to run as ubuntu, got $(id -un)" >&2; exit 1; }
 '
 
