@@ -112,7 +112,7 @@ RUN R -e "install.packages(c(\
 # any past version), fall back to src/contrib/ while a pin is the current release.
 RUN set -e; cd /tmp; for pkg in \
         brio:1.1.5 \
-        diffobj:0.3.6 \
+        diffobj:0.3.10 \
         testthat:3.3.2; do \
       name="${pkg%:*}"; tarball="${name}_${pkg#*:}.tar.gz"; \
       wget -q "https://cloud.r-project.org/src/contrib/Archive/${name}/${tarball}" \
