@@ -4,7 +4,7 @@
 #
 # The Dockerfile only proves that apt-get and pip3 exited 0. Everything a check50 job
 # needs at runtime is exercised here, so that a rebuild whose only change is upstream
-# (cs50/cli:latest, a nightly wheel) cannot publish a broken grader image with a green
+# (cs50/cli:latest, an unpinned dependency) cannot publish a broken grader image with a green
 # Actions run. Each check has a timeout so that a regression that hangs fails loudly.
 
 set -o errexit -o nounset -o pipefail
@@ -85,7 +85,7 @@ tf_keras_version = getattr(tf.keras, "__version__", None)  # tf_keras's tf.keras
 print("tf.keras", tf_keras_version, "| keras", keras.__version__, "| tf_keras", tf_keras.__version__)
 
 # tf.keras must be Keras 3: this image has shipped Keras 3 to graders since tf-nightly
-# replaced stable tensorflow, and TF_USE_LEGACY_KERAS is deliberately not set.
+# was added in 2023, and TF_USE_LEGACY_KERAS is deliberately not set.
 assert tf_keras_version and tf_keras_version.startswith("3."), \\
     f"tf.keras resolved to {tf.keras.Sequential.__module__} ({tf_keras_version}); expected Keras 3"
 assert tf_keras.__version__.startswith("2."), f"tf_keras is {tf_keras.__version__}, expected Keras 2"

@@ -4,29 +4,27 @@
 # every other job runs on cs50/cli's python3, which is therefore free to move past 3.14
 # before TensorFlow does (cs50/cli#254).
 #
-# TensorFlow on Python 3.14 (2026-10): stable tensorflow has no 3.14 wheels until
-# 2.22 ships, so the TF stack is pinned to nightlies. Every package below that
-# decides what `tf.keras` resolves to is pinned, so rebuilding the same commit
-# (e.g. via workflow_dispatch) yields the same Keras.
+# TensorFlow on Python 3.14: tensorflow 2.22.0 (2026-11-30) is the first stable
+# release with cp314 wheels, so the TF stack moved from the 2.22 nightlies it was
+# pinned to onto stable releases. Every package below that decides what
+# `tf.keras` resolves to is pinned, so rebuilding the same commit (e.g. via
+# workflow_dispatch) yields the same Keras.
 #
-#   - `tf.keras` is Keras 3 (keras-nightly). TF_USE_LEGACY_KERAS is deliberately
-#     NOT set in the image: this image has shipped Keras 3 to graders since
-#     tf-nightly replaced stable tensorflow (9982ecd), and check50 checks are
-#     written against it.
-#   - tf-keras-nightly (Keras 2) is installed only because transformers' TF model
+#   - `tf.keras` is Keras 3 (keras). It is pinned here because tensorflow only
+#     sets a floor (keras>=3.12.0), so an unpinned build would take whichever
+#     Keras is newest that day. TF_USE_LEGACY_KERAS is deliberately NOT set in
+#     the image: this image has shipped Keras 3 to graders since tf-nightly
+#     was added (e73fe91, 2023-12-30), and check50 checks are written
+#     against it.
+#   - tf-keras (Keras 2) is installed only because transformers' TF model
 #     classes import `tf_keras` directly. Loading those classes sets
 #     TF_USE_LEGACY_KERAS=1 within that process, which routes `tf.keras` to Keras 2
 #     there if it has not been resolved yet; a job that imports tensorflow alone
 #     is unaffected.
-#   - tf-nightly and tf-keras-nightly must come from the same 2.22.0.dev line
-#     (tf-keras-nightly requires tf-nightly~=2.22.0.dev). dev20260924 is the last
-#     2.22 tf-nightly; there is no tf-keras-nightly build for that date, so the
-#     nearest one is used.
-#   - PyPI keeps roughly 8-9 months of tf-nightly builds (keras-nightly keeps all).
-#     Exit path, before ~mid-2027: tensorflow==2.22.x + tf-keras==2.22.x once they
-#     ship cp314 wheels, then drop keras-nightly (tensorflow 2.22 pins keras itself).
-tf-nightly==2.22.0.dev20260924
-keras-nightly==3.16.0.dev2026102404
-tf-keras-nightly==2.22.0.dev2026101709
+#   - tensorflow and tf-keras must come from the same 2.22 line (tf-keras 2.22.0
+#     requires tensorflow<2.23,>=2.22), so move the two together.
+tensorflow==2.22.0
+keras==3.16.0
+tf-keras==2.22.0
 # 4.57.6 is the last 4.x release; 5.x drops TensorFlow support (TFBertForMaskedLM et al.)
 transformers==4.57.6

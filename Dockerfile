@@ -28,9 +28,9 @@ RUN apt-get update -qq && apt-get install -y \
 # Dependencies for OpenCV
 RUN apt-get install -y libgl1
 
-# The TensorFlow stack lags new Python releases by about a year (cp314 wheels arrived
-# eleven months after 3.14.0), and cs50/cli's python3 should not have to wait for it
-# (cs50/cli#254).
+# The TensorFlow stack lags new Python releases by about a year (tensorflow 2.22.0, the
+# first stable release with cp314 wheels, arrived almost fourteen months after 3.14.0),
+# and cs50/cli's python3 should not have to wait for it (cs50/cli#254).
 #
 # Built from source with cs50/cli's configure flags, so TensorFlow checks grade on the same
 # interpreter students had on 3.14. (Ubuntu 26.04's python3.14 package stays at 3.14.4
