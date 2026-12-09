@@ -4,7 +4,7 @@ FROM cs50/cli:${TAG}
 
 USER root
 
-ARG DEBIANFRONTEND=noninteractive
+ARG DEBIAN_FRONTEND=noninteractive
 
 # Remove customized R from cs50/cli
 RUN rm -rf /opt/cs50/bin/R
