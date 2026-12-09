@@ -17,7 +17,7 @@ inflect==7.6.0
 multipledispatch==1.0.0
 numpy==2.5.5
 pandas==3.1.2
-passlib==1.7.4  # not 1.9.x: the PyPI project changed hands in Nov 2026 after six years without a release; 1.7.4 works on 3.14 and 3.15
+passlib==1.7.4  # not 1.9.x: the PyPI project changed hands in Oct 2026 after six years without a release; 1.7.4 hashes and verifies on 3.14 and 3.15, and the Dockerfile patches its pwd module, which imports pkg_resources (gone from setuptools 82)
 Pillow==13.0.0  # same version as cs50/codespace: the CS50P shirt check byte-hashes students' JPEGs, so the two Pillows must agree (hashes verified identical on 11.3.0, 12.3.0, 13.0.0)
 plotly==7.2.0
 pyfiglet==1.0.4

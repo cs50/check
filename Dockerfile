@@ -64,6 +64,23 @@ RUN pip3 install --no-cache-dir -r /tmp/requirements.txt && \
     "$TENSORFLOW_RUNTIME/bin/pip" install --no-cache-dir -r /tmp/requirements.txt -r /tmp/requirements-tensorflow.txt && \
     rm /tmp/requirements.txt /tmp/requirements-tensorflow.txt
 
+# passlib is pinned to 1.7.4 on purpose (see requirements.txt), and its pwd module reads its
+# word lists with pkg_resources, which setuptools dropped in 82.0.0, so `import passlib.pwd`
+# raised ModuleNotFoundError in both runtimes. The patch switches the two lines involved to
+# importlib.resources, as passlib 1.9 has them. The checksum is that of 1.7.4's pwd.py, so
+# this step fails when the pin moves; delete it and the patch file then, and keep the smoke
+# test. pwd.py is recompiled because pip compiled the unpatched file, and the ubuntu user
+# cannot write a new .pyc.
+COPY dependencies/python/passlib-pwd.py.patch /tmp/
+RUN for python in python3 "$TENSORFLOW_RUNTIME/bin/python3"; do \
+        pwd_py="$("$python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/passlib/pwd.py" && \
+        echo "55e53f3d59194afc173c8e80400f7a723a882b2b93bd7b54a022bb788e5a6fbc  $pwd_py" | sha256sum --check --quiet && \
+        patch --fuzz=0 "$pwd_py" < /tmp/passlib-pwd.py.patch && \
+        "$python" -m py_compile "$pwd_py" && \
+        "$python" -c 'import passlib.pwd; passlib.pwd.genphrase()' || exit 1; \
+    done && \
+    rm --force /tmp/passlib-pwd.py.patch
+
 # Fail the build, not a check50 job, if the TF stack does not import together.
 # Order matters: `tf.keras` is resolved on first use, and loading transformers' TF
 # model classes sets TF_USE_LEGACY_KERAS=1 in that process, so tf.keras is checked

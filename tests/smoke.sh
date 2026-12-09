@@ -32,6 +32,12 @@ assert cv2.resize(np.zeros((8, 8, 3), dtype="uint8"), (4, 4)).shape == (4, 4, 3)
 x = np.random.rand(64, 4).astype("float32")
 y = (x.sum(axis=1) > 2).astype("int32")
 assert KNeighborsClassifier(n_neighbors=1).fit(x, y).predict(x[:1]).shape == (1,)
+
+# passlib.pwd must import and read its word lists. passlib 1.7.4 reads them with pkg_resources, which setuptools no longer ships, so the Dockerfile patches it while 1.7.4 is the pin.
+# Run it in its own process, as a job would: check50 reads a program's stderr with its stdout, so nothing may be printed there
+import subprocess, sys
+job = subprocess.run([sys.executable, "-c", "import sys, passlib.pwd as p; print([len(p.default_wordsets[w]) for w in ('eff_long', 'eff_short', 'eff_prefixed', 'bip39')], bool(p.genword() and p.genphrase()), 'pkg_resources' in sys.modules)"], stdin=subprocess.DEVNULL, capture_output=True, text=True)
+assert (job.returncode, job.stdout, job.stderr) == (0, "[7776, 1296, 1296, 2048] True False\n", ""), f"passlib.pwd does not work as it should: {job}"
 EOF
 )
 
