@@ -38,12 +38,12 @@ RUN apt-get install -y libgl1
 # first stable release with cp314 wheels, arrived almost fourteen months after 3.14.0),
 # and cs50/cli's python3 should not have to wait for it (cs50/cli#254).
 #
-# Built from source with cs50/cli's configure flags, so TensorFlow checks grade on the same
-# interpreter students had on 3.14. (Ubuntu 26.04's python3.14 package stays at 3.14.4
-# for the life of the release, with security fixes only.) The rpath keeps libpython
-# resolving from the prefix without an ld.so.conf entry.
+# Built from source with cs50/cli's configure flags, so TensorFlow checks grade on an
+# interpreter built the way cs50/cli built its 3.14. (Ubuntu 26.04's python3.14 package
+# stays at 3.14.4 for the life of the release, with security fixes only.) The rpath keeps
+# libpython resolving from the prefix without an ld.so.conf entry.
 ENV TENSORFLOW_RUNTIME=/opt/tensorflow
-ARG TENSORFLOW_PYTHON=3.14.10
+ARG TENSORFLOW_PYTHON=3.14.11
 RUN cd /tmp && \
     curl --remote-name "https://www.python.org/ftp/python/$TENSORFLOW_PYTHON/Python-$TENSORFLOW_PYTHON.tgz" && \
     tar xzf "Python-$TENSORFLOW_PYTHON.tgz" && \
