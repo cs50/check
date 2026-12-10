@@ -4,7 +4,7 @@
 #
 # The Dockerfile only proves that apt-get and pip3 exited 0. Everything a check50 job
 # needs at runtime is exercised here, so that a rebuild whose only change is upstream
-# (cs50/cli:latest, a nightly wheel) cannot publish a broken grader image with a green
+# (cs50/cli:latest, an unpinned dependency) cannot publish a broken grader image with a green
 # Actions run. Each check has a timeout so that a regression that hangs fails loudly.
 
 set -o errexit -o nounset -o pipefail
@@ -32,6 +32,12 @@ assert cv2.resize(np.zeros((8, 8, 3), dtype="uint8"), (4, 4)).shape == (4, 4, 3)
 x = np.random.rand(64, 4).astype("float32")
 y = (x.sum(axis=1) > 2).astype("int32")
 assert KNeighborsClassifier(n_neighbors=1).fit(x, y).predict(x[:1]).shape == (1,)
+
+# passlib.pwd must import and read its word lists. passlib 1.7.4 reads them with pkg_resources, which setuptools no longer ships, so the Dockerfile patches it while 1.7.4 is the pin.
+# Run it in its own process, as a job would: check50 reads a program's stderr with its stdout, so nothing may be printed there
+import subprocess, sys
+job = subprocess.run([sys.executable, "-c", "import sys, passlib.pwd as p; print([len(p.default_wordsets[w]) for w in ('eff_long', 'eff_short', 'eff_prefixed', 'bip39')], bool(p.genword() and p.genphrase()), 'pkg_resources' in sys.modules)"], stdin=subprocess.DEVNULL, capture_output=True, text=True)
+assert (job.returncode, job.stdout, job.stderr) == (0, "[7776, 1296, 1296, 2048] True False\n", ""), f"passlib.pwd does not work as it should: {job}"
 EOF
 )
 
@@ -46,7 +52,11 @@ run "$IMAGE" bash -c '
     $TF/python3 --version | grep -q "^Python 3\.14\." || { echo "unexpected $($TF/python3 --version)" >&2; exit 1; }
     $TF/python3 -c "import sys, sysconfig; assert sys.prefix == \"$TF_PREFIX\", sys.prefix; a = sysconfig.get_config_var(\"CONFIG_ARGS\"); missing = [f for f in (\"--enable-optimizations\", \"--enable-shared\", \"--with-lto\") if f not in a]; sys.exit(f\"CONFIG_ARGS lacks {missing}: {a}\" if missing else 0)" || exit 1
     ldd $TF/python3 | grep -q "libpython3.14.so.1.0 => $TF_PREFIX/lib/" || { echo "TensorFlow runtime does not resolve libpython from its prefix:"; ldd $TF/python3; exit 1; } >&2
-    $TF/python3 -c "import bz2, ctypes, curses, decimal, lzma, readline, sqlite3, ssl, zlib" || exit 1
+    $TF/python3 -c "import _decimal, _uuid, bz2, compression.zstd, ctypes, curses, dbm.gnu, dbm.ndbm, lzma, readline, sqlite3, ssl, tkinter, zlib" || exit 1
+    $TF/python3 -c "import sysconfig, sys; m = sorted(k[7:-6].lower() for k, v in sysconfig.get_config_vars().items() if k.startswith(\"MODULE_\") and k.endswith(\"_STATE\") and v == \"missing\"); sys.exit(f\"the TensorFlow runtime was built without {m}; the image lacks their -dev packages when it is compiled\" if m else 0)" || exit 1
+    $TF/python3 -c "import importlib, pathlib, sysconfig; [importlib.import_module(p.name.split(\".\")[0]) for p in sorted(pathlib.Path(sysconfig.get_config_var(\"DESTSHARED\")).glob(\"*.so\"))]" || { echo "an extension module of the TensorFlow runtime does not load" >&2; exit 1; }
+    tf_mpdec="$($TF/python3 -c "import _decimal; print(_decimal.__libmpdec_version__)")"; default_mpdec="$(python3 -c "import _decimal; print(_decimal.__libmpdec_version__)")"
+    test -n "$tf_mpdec" && test "$tf_mpdec" = "$default_mpdec" || { echo "the two runtimes do not load the same libmpdec: TensorFlow runtime \"$tf_mpdec\", default runtime \"$default_mpdec\"" >&2; exit 1; }
     test "$(id -un)" = ubuntu || { echo "expected to run as ubuntu, got $(id -un)" >&2; exit 1; }
 '
 
@@ -85,7 +95,7 @@ tf_keras_version = getattr(tf.keras, "__version__", None)  # tf_keras's tf.keras
 print("tf.keras", tf_keras_version, "| keras", keras.__version__, "| tf_keras", tf_keras.__version__)
 
 # tf.keras must be Keras 3: this image has shipped Keras 3 to graders since tf-nightly
-# replaced stable tensorflow, and TF_USE_LEGACY_KERAS is deliberately not set.
+# was added in 2023, and TF_USE_LEGACY_KERAS is deliberately not set.
 assert tf_keras_version and tf_keras_version.startswith("3."), \\
     f"tf.keras resolved to {tf.keras.Sequential.__module__} ({tf_keras_version}); expected Keras 3"
 assert tf_keras.__version__.startswith("2."), f"tf_keras is {tf_keras.__version__}, expected Keras 2"
