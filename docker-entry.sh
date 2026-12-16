@@ -112,6 +112,10 @@ git push origin "$TAG_HASH:refs/tags/$TAG_NAME"
 echo "Removing remote origin..."
 git remote remove origin
 
+# Keep the tagged tree intact. Clean only this job's checkout before either grader
+# scans it. Isolated mode prevents imports from the untrusted working directory.
+python3 -I /clean-submission.py "$PWD"
+
 function sandbox() {
     eval "CHECK50_PRIVATE_KEY= TOKEN= PYTHON_COLORS=0 $@"
 }

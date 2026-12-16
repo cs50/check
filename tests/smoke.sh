@@ -128,6 +128,32 @@ assert isinstance(model, tf_keras.Model), type(model).__mro__
 print("OK")
 EOF
 
+echo "- generated dependencies and caches are pruned only from the grading checkout"
+run "$IMAGE" bash -c '
+    set -eu
+    cd "$(mktemp -d)"
+    mkdir -p project/{nested/node_modules,src/__pycache__,.pytest_cache,.mypy_cache,.ruff_cache}
+    mkdir -p project/{custom,venv/bin,.venv/Scripts,src/venv,src/env,.git/node_modules} outside/node_modules
+    touch project/{custom/pyvenv.cfg,venv/bin/activate,.venv/Scripts/activate.bat,src/venv/code.py,src/env/code.py}
+    touch outside/{activate,pyvenv.cfg,node_modules/keep} project/{pyvenv.cfg,src/node_modules}
+    ln -s "$PWD/outside" project/link
+    ln -s "$PWD/outside" project/src/venv/bin
+    ln -s "$PWD/outside" project/src/.venv
+    ln -s "$PWD/outside" project/node_modules
+    ln -s "$PWD/outside" project/nested/node_modules/link
+    ln -s "$PWD/outside/pyvenv.cfg" project/src/env/pyvenv.cfg
+    echo "raise RuntimeError()" > project/shutil.py
+
+    cd project
+    python3 -I /clean-submission.py "$PWD"
+    for dir in custom venv .venv nested/node_modules src/__pycache__ .pytest_cache .mypy_cache .ruff_cache node_modules src/.venv; do
+        test ! -e "$dir" && test ! -L "$dir" || { echo "not pruned: $dir" >&2; exit 1; }
+    done
+    for keep in pyvenv.cfg src/venv/code.py src/env/code.py src/node_modules .git/node_modules link ../outside/node_modules/keep; do
+        test -e "$keep" || { echo "not preserved: $keep" >&2; exit 1; }
+    done
+'
+
 echo "- check50-runtime routes checks that import TensorFlow to the TensorFlow runtime, and nothing else"
 run "$IMAGE" bash -c '
     set -o errexit
