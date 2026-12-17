@@ -114,7 +114,10 @@ git remote remove origin
 
 # Keep the tagged tree intact. Clean only this job's checkout before either grader
 # scans it. Isolated mode prevents imports from the untrusted working directory.
-python3 -I /clean-submission.py "$PWD"
+# Pruning is an optimization: if it fails, grade the checkout as-is rather than
+# abort after the tag is pushed and before the callback is sent.
+echo "Pruning generated directories..."
+python3 -I /clean-submission.py "$PWD" || echo "Pruning failed, grading the checkout as-is..."
 
 function sandbox() {
     eval "CHECK50_PRIVATE_KEY= TOKEN= PYTHON_COLORS=0 $@"
