@@ -145,7 +145,7 @@ run "$IMAGE" bash -c '
     echo "raise RuntimeError()" > project/shutil.py
 
     cd project
-    python3 -I /clean-submission.py "$PWD"
+    PYTHONPATH=. python3 -I /clean-submission.py "$PWD"
     for dir in custom venv .venv nested/node_modules src/__pycache__ .pytest_cache .mypy_cache .ruff_cache node_modules src/.venv; do
         test ! -e "$dir" && test ! -L "$dir" || { echo "not pruned: $dir" >&2; exit 1; }
     done
