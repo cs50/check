@@ -112,10 +112,6 @@ git push origin "$TAG_HASH:refs/tags/$TAG_NAME"
 echo "Removing remote origin..."
 git remote remove origin
 
-# Keep the tagged tree intact. Clean only this job's checkout before either grader
-# scans it. Isolated mode prevents imports from the untrusted working directory.
-# Pruning is an optimization: if it fails, grade the checkout as-is rather than
-# abort after the tag is pushed and before the callback is sent.
 echo "Pruning generated directories..."
 python3 -I /clean-submission.py "$PWD" || echo "Pruning failed, grading the checkout as-is..."
 
