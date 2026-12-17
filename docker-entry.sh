@@ -112,6 +112,9 @@ git push origin "$TAG_HASH:refs/tags/$TAG_NAME"
 echo "Removing remote origin..."
 git remote remove origin
 
+echo "Pruning generated directories..."
+python3 -I /clean-submission.py "$PWD" || echo "Pruning failed, grading the checkout as-is..."
+
 function sandbox() {
     eval "CHECK50_PRIVATE_KEY= TOKEN= PYTHON_COLORS=0 $@"
 }

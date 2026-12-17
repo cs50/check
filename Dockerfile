@@ -146,10 +146,11 @@ RUN set -e; cd /tmp; for pkg in \
     done
 
 COPY ./check50-runtime /usr/local/bin/check50-runtime
+COPY ./clean-submission.py /
 COPY ./docker-entry.sh /
-# Explicit mode: COPY keeps the build host's file mode, and the ubuntu user must be
-# able to read the script, not just execute it, for bash to run it
-RUN chmod 755 /usr/local/bin/check50-runtime /docker-entry.sh
+# Explicit modes: COPY keeps the build host's file mode, and the ubuntu user must be
+# able to read these scripts, not just execute them, for bash and python3 to run them
+RUN chmod 755 /usr/local/bin/check50-runtime /docker-entry.sh && chmod 644 /clean-submission.py
 
 RUN sed -i '/^ubuntu ALL=(ALL) NOPASSWD:ALL$/d' /etc/sudoers
 
