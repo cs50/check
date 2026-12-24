@@ -23,7 +23,7 @@
 #     is unaffected.
 #   - tensorflow and tf-keras must come from the same 2.22 line (tf-keras 2.22.0
 #     requires tensorflow<2.23,>=2.22), so move the two together.
-tensorflow==2.22.0
+tensorflow==2.22.1
 keras==3.16.0
 tf-keras==2.22.0
 # 4.57.6 is the last 4.x release; 5.x drops TensorFlow support (TFBertForMaskedLM et al.)
