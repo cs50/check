@@ -4,9 +4,16 @@ on:
   - workflow_dispatch
 
 # Tags published per build:
-#   main:              cs50/check:<sha>, cs50/check:canary, cs50/check:latest (built FROM cs50/cli:latest)
+#   main:              cs50/check:<sha>, cs50/check:canary, cs50/check:latest (built FROM cs50/cli:${MAIN_BASE_TAG})
 #   any other branch:  cs50/check:<sha>, cs50/check:canary                    (built FROM cs50/cli:canary)
 # Nothing is pushed unless the built image passes tests/smoke.sh.
+#
+# MAIN_BASE_TAG is normally latest. Point it at a cs50/cli branch tag (e.g. python-3.15, see
+# cs50/cli#256) to build production on that branch's image ahead of its merge, as was done to
+# trial Python 3.15 in production grading before cs50/cli moved.
+
+env:
+  MAIN_BASE_TAG: latest
 
 jobs:
   build-and-push:
@@ -26,7 +33,7 @@ jobs:
         with:
           load: true
           build-args: |
-            TAG=${{ github.ref == 'refs/heads/main' && 'latest' || 'canary' }}
+            TAG=${{ github.ref == 'refs/heads/main' && env.MAIN_BASE_TAG || 'canary' }}
           tags: |
             cs50/check:${{ github.sha }}
             cs50/check:canary

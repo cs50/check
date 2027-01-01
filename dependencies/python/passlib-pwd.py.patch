@@ -1,0 +1,24 @@
+# passlib 1.7.4's passlib/pwd.py reads its word lists with pkg_resources, which setuptools no
+# longer ships, so the module does not import. These two lines make it use importlib.resources
+# instead. They are the lines passlib 1.9 has in their place, and Debian 13 carries the same
+# patch for 1.7.4. The Dockerfile applies this to the installed file in each Python runtime.
+--- a/passlib/pwd.py
++++ b/passlib/pwd.py
+@@ -13,7 +13,7 @@
+     from collections import MutableMapping
+ from math import ceil, log as logf
+ import logging; log = logging.getLogger(__name__)
+-import pkg_resources
++from importlib import resources
+ import os
+ # site
+ # pkg
+@@ -122,7 +122,7 @@
+     if not sep:
+         raise ValueError("asset path must be absolute file path "
+                          "or use 'pkg.name:sub/path' format: %r" % (path,))
+-    return pkg_resources.resource_stream(package, subpath)
++    return resources.files(package).joinpath(subpath).open("rb")
+ 
+ 
+ #: type aliases
